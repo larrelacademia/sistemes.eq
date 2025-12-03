@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistemes d'equacions – Simulador 2x2</title>
+  <style>
+    :root {
+      --bg: #0b1226;
+      --panel: #0e1530;
+      --accent: #60a5fa;
+      --accent2: #34d399;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #f97373;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #111827 0, #020617 40%);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      padding: 16px;
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 16px;
+      padding: 20px 24px 24px;
+      max-width: 1000px;
+      width: 100%;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.5);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    /* Logo */
+    .logo-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .logo-wrap img {
+      max-width: 180px;
+      width: 100%;
+      height: auto;
+      display: block;
+      opacity: 0.95;
+      transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+    }
+    .logo-wrap img:hover {
+      opacity: 1;
+      transform: translateY(-1px);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h1 span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, var(--accent2), var(--accent));
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #0b1120;
+    }
+    .subtitle {
+      margin: 0 0 16px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 2.2fr);
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.18);
+      color: #6ee7b7;
+      margin-bottom: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #020617;
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    input[type="number"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(96,165,250,0.6);
+      background: #020617;
+    }
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .system-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .coef-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .coef-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .btn-row {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 8px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease-out, box-shadow 0.12s ease-out, background 0.15s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #3b82f6);
+      color: #0b1120;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.35);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 26px rgba(37, 99, 235, 0.45);
+    }
+    .btn-secondary {
+      background: #020617;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background: #020617;
+      border-color: var(--accent2);
+      color: var(--accent2);
+    }
+
+    .results {
+      border-radius: 12px;
+      padding: 12px 14px 10px;
+      background: radial-gradient(circle at top left, rgba(56,189,248,0.18), rgba(15,23,42,0.95));
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      min-height: 80px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+    .results h2 {
+      font-size: 0.95rem;
+      margin: 0 0 6px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .poly-line {
+      margin: 2px 0;
+      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.9rem;
+      word-wrap: break-word;
+    }
+    .poly-line span.label {
+      color: var(--muted);
+    }
+    .poly-line span.value {
+      color: #f9fafb;
+    }
+    .poly-line span.emph {
+      color: var(--accent2);
+      font-weight: 600;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 6px;
+      font-size: 0.7rem;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      color: var(--muted);
+      margin-left: 6px;
+    }
+
+    .error {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--danger);
+      min-height: 1em;
+    }
+
+    sub, sup {
+      font-size: 0.75em;
+      line-height: 0;
+      position: relative;
+    }
+    sup { top: -0.4em; }
+    sub { bottom: -0.2em; }
+
+    /* Gràfic */
+    .graph-card {
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+    #system-canvas {
+      width: 100%;
+      max-width: 420px;
+      height: 260px;
+      border-radius: 10px;
+      border: 1px solid rgba(148,163,184,0.4);
+      background: #020617;
+      display: block;
+      margin: 6px auto 2px;
+    }
+    .graph-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+
+    <!-- Logo -->
+    <div class="logo-wrap">
+      <a href="https://www.larrelacademia.cat/" target="_blank" rel="noopener noreferrer">
+        <img
+          src="https://i.ibb.co/Q7YJTwgn/PRINCIPAL-BEIGE.png"
+          alt="L'Arrel Acadèmia - Logo"
+        />
+      </a>
+    </div>
+
+    <h1>
+      <span>S</span>
+      Sistemes d’equacions lineals (2×2)
+    </h1>
+    <p class="subtitle">
+      Introdueix les dues equacions del sistema en la forma
+      <em>a·x + b·y = c</em>. El simulador calcula el tipus de solució
+      (<strong>solució única</strong>, <strong>cap solució</strong> o
+      <strong>infinites solucions</strong>) i dibuixa les dues rectes
+      en un gràfic amb el punt d’intersecció quan existeix.
+    </p>
+
+    <div class="grid">
+      <!-- Panell d'entrada -->
+      <div>
+        <div class="pill">
+          ⚙️ Coeficients del sistema
+        </div>
+
+        <form id="system-form">
+          <div>
+            <label>Equació 1: <em>a₁x + b₁y = c₁</em></label>
+            <div class="system-grid">
+              <div class="coef-item">
+                <span class="coef-label"><strong>a₁</strong></span>
+                <input id="a1" type="number" step="any" value="1">
+              </div>
+              <div class="coef-item">
+                <span class="coef-label"><strong>b₁</strong></span>
+                <input id="b1" type="number" step="any" value="1">
+              </div>
+              <div class="coef-item">
+                <span class="coef-label"><strong>c₁</strong></span>
+                <input id="c1" type="number" step="any" value="4">
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <label>Equació 2: <em>a₂x + b₂y = c₂</em></label>
+            <div class="system-grid">
+              <div class="coef-item">
+                <span class="coef-label"><strong>a₂</strong></span>
+                <input id="a2" type="number" step="any" value="1">
+              </div>
+              <div class="coef-item">
+                <span class="coef-label"><strong>b₂</strong></span>
+                <input id="b2" type="number" step="any" value="-1">
+              </div>
+              <div class="coef-item">
+                <span class="coef-label"><strong>c₂</strong></span>
+                <input id="c2" type="number" step="any" value="0">
+              </div>
+            </div>
+          </div>
+
+          <div class="hint">
+            A cada equació, almenys un dels coeficients <strong>a</strong> o <strong>b</strong> ha de ser diferent de 0.
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn-primary">
+              ✏️ Resoldre sistema
+            </button>
+            <button type="button" id="btn-exemple" class="btn-secondary">
+              🎲 Exemple aleatori
+            </button>
+          </div>
+
+          <div id="error" class="error"></div>
+        </form>
+      </div>
+
+      <!-- Panell de resultats + gràfic -->
+      <div>
+        <div class="pill">
+          📊 Resultats del sistema
+        </div>
+        <div class="results" id="results">
+          <h2>En espera de dades…</h2>
+          <p style="margin: 4px 0 0;">
+            Omple els coeficients de les dues equacions i prem
+            <strong>«Resoldre sistema»</strong>.
+          </p>
+        </div>
+
+        <div class="pill">
+          📈 Representació gràfica
+        </div>
+        <div class="graph-card">
+          <canvas id="system-canvas" width="420" height="260"></canvas>
+          <div class="graph-hint">
+            Es representen les rectes de l’equació 1 (blau) i l’equació 2 (verd).  
+            Si el sistema té solució única, es marca el punt d’intersecció en vermell.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TOL = 1e-10;
+
+    function formatNumber(num) {
+      if (!isFinite(num)) return '∞';
+      if (Math.abs(num) < 1e-12) num = 0;
+      if (Number.isInteger(num)) return num.toString();
+      return parseFloat(num.toFixed(4)).toString();
+    }
+
+    // Formata a·x + b·y = c
+    function formatLine(a, b, c) {
+      const parts = [];
+
+      if (Math.abs(a) > TOL) {
+        const sign = a < 0 ? '-' : '+';
+        const absA = Math.abs(a);
+        let term = '';
+        if (Math.abs(absA - 1) < 1e-12) term = 'x';
+        else term = formatNumber(absA) + 'x';
+        parts.push({ sign, term });
+      }
+
+      if (Math.abs(b) > TOL) {
+        const sign = b < 0 ? '-' : '+';
+        const absB = Math.abs(b);
+        let term = '';
+        if (Math.abs(absB - 1) < 1e-12) term = 'y';
+        else term = formatNumber(absB) + 'y';
+        parts.push({ sign, term });
+      }
+
+      if (parts.length === 0) {
+        return formatNumber(c) + ' = 0';
+      }
+
+      const first = parts[0];
+      let result = (first.sign === '-' ? '-' : '') + first.term;
+      for (let i = 1; i < parts.length; i++) {
+        result += ' ' + parts[i].sign + ' ' + parts[i].term;
+      }
+      result += ' = ' + formatNumber(c);
+      return result;
+    }
+
+    // Resol el sistema per Cramer
+    function resolveSistema(a1,b1,c1,a2,b2,c2) {
+      const D = a1*b2 - a2*b1;
+      const Dx = c1*b2 - c2*b1;
+      const Dy = a1*c2 - a2*c1;
+
+      if (Math.abs(D) > TOL) {
+        const x = Dx / D;
+        const y = Dy / D;
+        return {
+          tipus: 'unica',
+          missatge: 'El sistema té una <strong>solució única</strong> (les rectes es tallen en un punt).',
+          D, Dx, Dy,
+          x, y
+        };
+      }
+
+      // D ≈ 0
+      if (Math.abs(Dx) <= TOL && Math.abs(Dy) <= TOL) {
+        return {
+          tipus: 'infinites',
+          missatge: 'El sistema té <strong>infinites solucions</strong> (les dues equacions representen la mateixa recta).',
+          D, Dx, Dy,
+          x: null, y: null
+        };
+      } else {
+        return {
+          tipus: 'cap',
+          missatge: 'El sistema <strong>no té solució</strong> (les rectes són paral·leles).',
+          D, Dx, Dy,
+          x: null, y: null
+        };
+      }
+    }
+
+    // Dibuix del gràfic
+    function dibuixaSistema(a1,b1,c1,a2,b2,c2, info) {
+      const canvas = document.getElementById('system-canvas');
+      if (!canvas || !canvas.getContext) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      ctx.clearRect(0,0,w,h);
+
+      // Fons
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(0,0,w,h);
+
+      // Definir rang de x i y
+      let xMin = -10, xMax = 10;
+
+      // Verticalitats
+      const vertXs = [];
+      if (Math.abs(b1) < TOL && Math.abs(a1) > TOL) vertXs.push(c1 / a1);
+      if (Math.abs(b2) < TOL && Math.abs(a2) > TOL) vertXs.push(c2 / a2);
+
+      vertXs.forEach(xv => {
+        if (isFinite(xv)) {
+          xMin = Math.min(xMin, xv - 4);
+          xMax = Math.max(xMax, xv + 4);
+        }
+      });
+
+      // Mostreig per trobar yMin i yMax
+      let yMin = Infinity, yMax = -Infinity;
+      const samples = 200;
+      function yLine(a,b,c,x) {
+        if (Math.abs(b) < TOL) return null;
+        return (c - a*x)/b;
+      }
+
+      for (let i=0; i<=samples; i++) {
+        const x = xMin + (i/samples)*(xMax - xMin);
+        [ [a1,b1,c1], [a2,b2,c2] ].forEach(([aa,bb,cc]) => {
+          const y = yLine(aa,bb,cc,x);
+          if (y !== null && isFinite(y)) {
+            if (y < yMin) yMin = y;
+            if (y > yMax) yMax = y;
+          }
+        });
+      }
+
+      if (!isFinite(yMin) || !isFinite(yMax)) {
+        yMin = -10;
+        yMax = 10;
+      }
+
+      // Afegir el punt d'intersecció si existeix
+      if (info && info.tipus === 'unica' && isFinite(info.x) && isFinite(info.y)) {
+        xMin = Math.min(xMin, info.x - 2);
+        xMax = Math.max(xMax, info.x + 2);
+        yMin = Math.min(yMin, info.y - 2);
+        yMax = Math.max(yMax, info.y + 2);
+      }
+
+      // Afegir marge
+      const mX = 0.1 * (xMax - xMin || 1);
+      const mY = 0.1 * (yMax - yMin || 1);
+      xMin -= mX; xMax += mX;
+      yMin -= mY; yMax += mY;
+
+      if (xMax - xMin < 1e-6) { xMin -= 5; xMax += 5; }
+      if (yMax - yMin < 1e-6) { yMin -= 5; yMax += 5; }
+
+      const scaleX = w / (xMax - xMin);
+      const scaleY = h / (yMax - yMin);
+
+      function toScreenX(x) {
+        return (x - xMin) * scaleX;
+      }
+      function toScreenY(y) {
+        return h - (y - yMin) * scaleY;
+      }
+
+      // Eixos
+      let x0Screen = null;
+      let y0Screen = null;
+
+      ctx.lineWidth = 1;
+
+      // Eix Y
+      if (0 >= xMin && 0 <= xMax) {
+        x0Screen = toScreenX(0);
+        ctx.strokeStyle = '#4b5563';
+        ctx.beginPath();
+        ctx.moveTo(x0Screen, 0);
+        ctx.lineTo(x0Screen, h);
+        ctx.stroke();
+      }
+
+      // Eix X
+      if (0 >= yMin && 0 <= yMax) {
+        y0Screen = toScreenY(0);
+        ctx.strokeStyle = '#4b5563';
+        ctx.beginPath();
+        ctx.moveTo(0, y0Screen);
+        ctx.lineTo(w, y0Screen);
+        ctx.stroke();
+      }
+
+      // Graella suau
+      ctx.strokeStyle = 'rgba(75,85,99,0.3)';
+      ctx.lineWidth = 0.5;
+      ctx.setLineDash([4,4]);
+
+      const stepBase = 1;
+      const xStartGrid = Math.ceil(xMin);
+      const xEndGrid = Math.floor(xMax);
+      const yStartGrid = Math.ceil(yMin);
+      const yEndGrid = Math.floor(yMax);
+
+      // Vertical
+      for (let xi = xStartGrid; xi <= xEndGrid; xi += stepBase) {
+        const sx = toScreenX(xi);
+        ctx.beginPath();
+        ctx.moveTo(sx, 0);
+        ctx.lineTo(sx, h);
+        ctx.stroke();
+      }
+
+      // Horitzontal
+      for (let yi = yStartGrid; yi <= yEndGrid; yi += stepBase) {
+        const sy = toScreenY(yi);
+        ctx.beginPath();
+        ctx.moveTo(0, sy);
+        ctx.lineTo(w, sy);
+        ctx.stroke();
+      }
+
+      ctx.setLineDash([]);
+
+      // Números als eixos
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = '11px system-ui, sans-serif';
+
+      if (y0Screen !== null) {
+        ctx.textAlign = 'center';
+        const labelOffsetY = (y0Screen < h - 18) ? 12 : -6;
+        for (let xi = xStartGrid; xi <= xEndGrid; xi += 1) {
+          const sx = toScreenX(xi);
+          ctx.strokeStyle = '#9ca3af';
+          ctx.beginPath();
+          ctx.moveTo(sx, y0Screen - 3);
+          ctx.lineTo(sx, y0Screen + 3);
+          ctx.stroke();
+
+          if (Math.abs(xi) < 1e-12) continue;
+          ctx.textBaseline = (labelOffsetY > 0) ? 'top' : 'bottom';
+          ctx.fillText(xi.toString(), sx, y0Screen + labelOffsetY);
+        }
+        if (x0Screen !== null) {
+          ctx.textBaseline = (labelOffsetY > 0) ? 'top' : 'bottom';
+          ctx.fillText('0', x0Screen + 10, y0Screen + labelOffsetY);
+        }
+      }
+
+      if (x0Screen !== null) {
+        ctx.textAlign = 'right';
+        const labelOffsetX = (x0Screen > 30) ? -6 : 24;
+
+        const rangeY = yEndGrid - yStartGrid;
+        let labelStepY = 1;
+        if (rangeY > 10) labelStepY = 2;
+        if (rangeY > 20) labelStepY = 5;
+        if (rangeY > 40) labelStepY = 10;
+
+        for (let yi = yStartGrid; yi <= yEndGrid; yi += 1) {
+          const sy = toScreenY(yi);
+          ctx.strokeStyle = '#9ca3af';
+          ctx.beginPath();
+          ctx.moveTo(x0Screen - 3, sy);
+          ctx.lineTo(x0Screen + 3, sy);
+          ctx.stroke();
+
+          if (Math.abs(yi) < 1e-12) continue;
+          if (yi % labelStepY !== 0) continue;
+
+          ctx.textBaseline = 'middle';
+          ctx.fillText(yi.toString(), x0Screen + labelOffsetX, sy);
+        }
+      }
+
+      // Funcions per dibuixar les rectes
+      function drawLine(a,b,c,color) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+
+        if (Math.abs(b) < TOL && Math.abs(a) > TOL) {
+          // Vertical: x = c/a
+          const xv = c / a;
+          if (!isFinite(xv)) return;
+          const sx = toScreenX(xv);
+          ctx.beginPath();
+          ctx.moveTo(sx, 0);
+          ctx.lineTo(sx, h);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          let started = false;
+          for (let i=0; i<=samples; i++) {
+            const x = xMin + (i/samples)*(xMax - xMin);
+            const y = yLine(a,b,c,x);
+            if (y === null || !isFinite(y)) continue;
+            const sx = toScreenX(x);
+            const sy = toScreenY(y);
+            if (!started) {
+              ctx.moveTo(sx,sy);
+              started = true;
+            } else {
+              ctx.lineTo(sx,sy);
+            }
+          }
+          if (started) ctx.stroke();
+        }
+      }
+
+      // Recta 1 i 2
+      drawLine(a1,b1,c1,'#60a5fa');  // blau
+      drawLine(a2,b2,c2,'#34d399');  // verd
+
+      // Punt d'intersecció
+      if (info && info.tipus === 'unica' && isFinite(info.x) && isFinite(info.y)) {
+        const sx = toScreenX(info.x);
+        const sy = toScreenY(info.y);
+        if (sx >= 0 && sx <= w && sy >= 0 && sy <= h) {
+          ctx.fillStyle = '#f97373';
+          ctx.beginPath();
+          ctx.arc(sx, sy, 4, 0, Math.PI*2);
+          ctx.fill();
+
+          ctx.fillStyle = '#e5e7eb';
+          ctx.font = '11px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(
+            `(${formatNumber(info.x)}, ${formatNumber(info.y)})`,
+            sx + 6,
+            sy - 4
+          );
+        }
+      }
+
+      // Llegenda
+      ctx.font = '11px system-ui, sans-serif';
+      ctx.textBaseline = 'top';
+
+      ctx.fillStyle = '#60a5fa';
+      ctx.fillText('Recta 1', 8, 8);
+
+      ctx.fillStyle = '#34d399';
+      ctx.fillText('Recta 2', 8, 24);
+    }
+
+    document.getElementById('system-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const errorEl = document.getElementById('error');
+      const resultsEl = document.getElementById('results');
+      errorEl.textContent = '';
+
+      function val(id) {
+        return document.getElementById(id).value.trim().replace(',', '.');
+      }
+
+      const a1 = Number(val('a1'));
+      const b1 = Number(val('b1'));
+      const c1 = Number(val('c1'));
+      const a2 = Number(val('a2'));
+      const b2 = Number(val('b2'));
+      const c2 = Number(val('c2'));
+
+      if ([a1,b1,c1,a2,b2,c2].some(v => Number.isNaN(v))) {
+        errorEl.textContent = 'Tots els coeficients han de ser nombres vàlids.';
+        return;
+      }
+
+      if (Math.abs(a1) < TOL && Math.abs(b1) < TOL) {
+        errorEl.textContent = 'A l’equació 1, almenys un dels coeficients a₁ o b₁ ha de ser diferent de 0.';
+        return;
+      }
+      if (Math.abs(a2) < TOL && Math.abs(b2) < TOL) {
+        errorEl.textContent = 'A l’equació 2, almenys un dels coeficients a₂ o b₂ ha de ser diferent de 0.';
+        return;
+      }
+
+      const info = resolveSistema(a1,b1,c1,a2,b2,c2);
+
+      const eq1 = formatLine(a1,b1,c1);
+      const eq2 = formatLine(a2,b2,c2);
+
+      const Dstr = formatNumber(info.D);
+      const Dxstr = formatNumber(info.Dx);
+      const Dystr = formatNumber(info.Dy);
+
+      let solHTML = '';
+      if (info.tipus === 'unica') {
+        solHTML = `
+          <div class="poly-line">
+            <span class="label">Solució:</span>
+            <span class="value">
+              x = ${formatNumber(info.x)}, &nbsp;
+              y = ${formatNumber(info.y)}
+            </span>
+          </div>
+        `;
+      } else if (info.tipus === 'infinites') {
+        solHTML = `
+          <div class="poly-line">
+            <span class="label">Solució:</span>
+            <span class="value">Infinites solucions.</span>
+          </div>
+        `;
+      } else {
+        solHTML = `
+          <div class="poly-line">
+            <span class="label">Solució:</span>
+            <span class="value">Cap solució.</span>
+          </div>
+        `;
+      }
+
+      const html = `
+        <h2>Sistema analitzat</h2>
+        <div class="poly-line">
+          <span class="label">Eq. 1:</span>
+          <span class="value">${eq1}</span>
+        </div>
+        <div class="poly-line">
+          <span class="label">Eq. 2:</span>
+          <span class="value">${eq2}</span>
+        </div>
+        <div class="poly-line">
+          <span class="label">Tipus de sistema:</span>
+          <span class="emph">${info.missatge}</span>
+        </div>
+        ${solHTML}
+      `;
+
+      resultsEl.innerHTML = html;
+
+      // Dibuixar
+      dibuixaSistema(a1,b1,c1,a2,b2,c2, info);
+    });
+
+    // Botó d’exemple aleatori senzill
+    document.getElementById('btn-exemple').addEventListener('click', () => {
+      function randCoef() {
+        const v = Math.floor(Math.random()*9) - 4; // -4..4
+        return v === 0 ? 1 : v;
+      }
+      const a1 = randCoef();
+      const b1 = randCoef();
+      const a2 = randCoef();
+      const b2 = randCoef();
+      const x = Math.floor(Math.random()*9) - 4;
+      const y = Math.floor(Math.random()*9) - 4;
+      const c1 = a1*x + b1*y;
+      const c2 = a2*x + b2*y;
+
+      document.getElementById('a1').value = a1;
+      document.getElementById('b1').value = b1;
+      document.getElementById('c1').value = c1;
+      document.getElementById('a2').value = a2;
+      document.getElementById('b2').value = b2;
+      document.getElementById('c2').value = c2;
+
+      document.getElementById('system-form').dispatchEvent(new Event('submit'));
+    });
+
+    // Dibuix inicial amb valors per defecte
+    window.addEventListener('load', () => {
+      const a1 = Number(document.getElementById('a1').value);
+      const b1 = Number(document.getElementById('b1').value);
+      const c1 = Number(document.getElementById('c1').value);
+      const a2 = Number(document.getElementById('a2').value);
+      const b2 = Number(document.getElementById('b2').value);
+      const c2 = Number(document.getElementById('c2').value);
+
+      const info = resolveSistema(a1,b1,c1,a2,b2,c2);
+      const resultsEl = document.getElementById('results');
+
+      const eq1 = formatLine(a1,b1,c1);
+      const eq2 = formatLine(a2,b2,c2);
+
+      const Dstr = formatNumber(info.D);
+      const Dxstr = formatNumber(info.Dx);
+      const Dystr = formatNumber(info.Dy);
+
+      const html = `
+        <h2>Sistema analitzat</h2>
+        <div class="poly-line">
+          <span class="label">Eq. 1:</span>
+          <span class="value">${eq1}</span>
+        </div>
+        <div class="poly-line">
+          <span class="label">Eq. 2:</span>
+          <span class="value">${eq2}</span>
+        </div>
+        <div class="poly-line">
+          <span class="label">Tipus de sistema:</span>
+          <span class="emph">${info.missatge}</span>
+        </div>
+        <div class="poly-line">
+          <span class="label">Solució:</span>
+          <span class="value">
+            x = ${formatNumber(info.x)}, &nbsp;
+            y = ${formatNumber(info.y)}
+          </span>
+        </div>
+      `;
+      resultsEl.innerHTML = html;
+
+      dibuixaSistema(a1,b1,c1,a2,b2,c2, info);
+    });
+  </script>
+</body>
+</html>
