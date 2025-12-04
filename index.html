@@ -1,9 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="ca">
 <head>
   <meta charset="UTF-8">
   <title>Sistemes d'equacions – Simulador 2x2</title>
+  <!-- 🔹 Important per a que sigui responsive al mòbil -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
     :root {
       --bg: #0b1226;
@@ -85,11 +86,6 @@
       display: grid;
       grid-template-columns: minmax(0, 1.8fr) minmax(0, 2.2fr);
       gap: 20px;
-    }
-    @media (max-width: 900px) {
-      .grid {
-        grid-template-columns: minmax(0, 1fr);
-      }
     }
 
     .pill {
@@ -266,6 +262,38 @@
       color: var(--muted);
       text-align: center;
       margin-top: 4px;
+    }
+
+    /* 🔹 Ajustos per a mòbil */
+    @media (max-width: 900px) {
+      body {
+        align-items: flex-start;
+        padding: 12px;
+      }
+      .card {
+        padding: 16px 14px 18px;
+        border-radius: 12px;
+      }
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+      h1 {
+        font-size: 1.2rem;
+        flex-wrap: wrap;
+      }
+      .subtitle {
+        font-size: 0.85rem;
+      }
+      .results {
+        font-size: 0.85rem;
+      }
+      .poly-line {
+        font-size: 0.85rem;
+      }
+      .graph-hint {
+        font-size: 0.75rem;
+      }
     }
   </style>
 </head>
@@ -569,50 +597,50 @@
       }
 
       // Graella suau amb pas adaptatiu
-ctx.strokeStyle = 'rgba(75,85,99,0.25)';
-ctx.lineWidth = 0.5;
-ctx.setLineDash([4,4]);
+      ctx.strokeStyle = 'rgba(75,85,99,0.25)';
+      ctx.lineWidth = 0.5;
+      ctx.setLineDash([4,4]);
 
-const xStartGrid = Math.ceil(xMin);
-const xEndGrid   = Math.floor(xMax);
-const yStartGrid = Math.ceil(yMin);
-const yEndGrid   = Math.floor(yMax);
+      const xStartGrid = Math.ceil(xMin);
+      const xEndGrid   = Math.floor(xMax);
+      const yStartGrid = Math.ceil(yMin);
+      const yEndGrid   = Math.floor(yMax);
 
-const rangeX = xEndGrid - xStartGrid;
-const rangeY = yEndGrid - yStartGrid;
+      const rangeX = xEndGrid - xStartGrid;
+      const rangeY = yEndGrid - yStartGrid;
 
-function chooseStep(range) {
-  let step = 1;
-  if (range > 20)  step = 2;
-  if (range > 40)  step = 5;
-  if (range > 80)  step = 10;
-  if (range > 200) step = 20;
-  if (range > 400) step = 50;
-  return step;
-}
+      function chooseStep(range) {
+        let step = 1;
+        if (range > 20)  step = 2;
+        if (range > 40)  step = 5;
+        if (range > 80)  step = 10;
+        if (range > 200) step = 20;
+        if (range > 400) step = 50;
+        return step;
+      }
 
-const stepGridX = chooseStep(rangeX);
-const stepGridY = chooseStep(rangeY);
+      const stepGridX = chooseStep(rangeX);
+      const stepGridY = chooseStep(rangeY);
 
-// Vertical
-for (let xi = xStartGrid; xi <= xEndGrid; xi += stepGridX) {
-  const sx = toScreenX(xi);
-  ctx.beginPath();
-  ctx.moveTo(sx, 0);
-  ctx.lineTo(sx, h);
-  ctx.stroke();
-}
+      // Vertical
+      for (let xi = xStartGrid; xi <= xEndGrid; xi += stepGridX) {
+        const sx = toScreenX(xi);
+        ctx.beginPath();
+        ctx.moveTo(sx, 0);
+        ctx.lineTo(sx, h);
+        ctx.stroke();
+      }
 
-// Horitzontal
-for (let yi = yStartGrid; yi <= yEndGrid; yi += stepGridY) {
-  const sy = toScreenY(yi);
-  ctx.beginPath();
-  ctx.moveTo(0, sy);
-  ctx.lineTo(w, sy);
-  ctx.stroke();
-}
+      // Horitzontal
+      for (let yi = yStartGrid; yi <= yEndGrid; yi += stepGridY) {
+        const sy = toScreenY(yi);
+        ctx.beginPath();
+        ctx.moveTo(0, sy);
+        ctx.lineTo(w, sy);
+        ctx.stroke();
+      }
 
-ctx.setLineDash([]);
+      ctx.setLineDash([]);
 
 
       // Números als eixos
@@ -644,11 +672,11 @@ ctx.setLineDash([]);
         ctx.textAlign = 'right';
         const labelOffsetX = (x0Screen > 30) ? -6 : 24;
 
-        const rangeY = yEndGrid - yStartGrid;
+        const rangeY2 = yEndGrid - yStartGrid;
         let labelStepY = 1;
-        if (rangeY > 10) labelStepY = 2;
-        if (rangeY > 20) labelStepY = 5;
-        if (rangeY > 40) labelStepY = 10;
+        if (rangeY2 > 10) labelStepY = 2;
+        if (rangeY2 > 20) labelStepY = 5;
+        if (rangeY2 > 40) labelStepY = 10;
 
         for (let yi = yStartGrid; yi <= yEndGrid; yi += 1) {
           const sy = toScreenY(yi);
@@ -774,10 +802,6 @@ ctx.setLineDash([]);
       const eq1 = formatLine(a1,b1,c1);
       const eq2 = formatLine(a2,b2,c2);
 
-      const Dstr = formatNumber(info.D);
-      const Dxstr = formatNumber(info.Dx);
-      const Dystr = formatNumber(info.Dy);
-
       let solHTML = '';
       if (info.tipus === 'unica') {
         solHTML = `
@@ -867,10 +891,6 @@ ctx.setLineDash([]);
 
       const eq1 = formatLine(a1,b1,c1);
       const eq2 = formatLine(a2,b2,c2);
-
-      const Dstr = formatNumber(info.D);
-      const Dxstr = formatNumber(info.Dx);
-      const Dystr = formatNumber(info.Dy);
 
       const html = `
         <h2>Sistema analitzat</h2>
