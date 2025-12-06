@@ -2,54 +2,68 @@
 <html lang="ca">
 <head>
   <meta charset="UTF-8">
-  <title>Sistemes d'equacions – Simulador 2x2</title>
+  <title>Sistemes d'equacions lineals</title>
   <!-- 🔹 Important per a que sigui responsive al mòbil -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Tipografies de marca: Paytone One + Urbanist -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Urbanist:wght@300;400;600;700&display=swap" rel="stylesheet">
+
   <style>
     :root {
-      --bg: #0b1226;
-      --panel: #0e1530;
-      --accent: #60a5fa;
-      --accent2: #34d399;
-      --text: #e5e7eb;
-      --muted: #9ca3af;
-      --danger: #f97373;
-      --border: #334155;
+      /* Paleta inspirada en el manual de marca */
+      --lima: #d5f476;        /* Verd lima - destacats / fons suau */
+      --blanc: #f9f8ef;       /* Blanc cru - targetes */
+      --fucsia: #ff3d78;      /* Fúcsia - accent principal */
+      --jade: #00a874;        /* Verd jade - accent secundari */
+      --text: #000000;        /* Text principal en negre */
+      --text2: #1f2937;       /* Text secundari gris fosc */
+      --danger: #ff3d78;      /* Fúcsia també per errors/avisos */
+      --border: #5c3a93;      /* Morat per a contorns */
+      --lila: #d5bef7;        /* Lila claret */
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at top, #111827 0, #020617 40%);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top left, #ffaac9 0, #d5f476 35%, #d5bef7 70%, #5c3a93 100%);
+      font-family: "Urbanist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       padding: 16px;
     }
+
     .card {
-      background: rgba(15, 23, 42, 0.95);
-      border-radius: 16px;
+      background: var(--blanc);
+      border-radius: 18px;
       padding: 20px 24px 24px;
-      max-width: 1000px;
+      max-width: 1150px; /* una mica més ample per donar espai al gràfic */
       width: 100%;
-      box-shadow: 0 20px 45px rgba(0,0,0,0.5);
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow:
+        0 18px 35px rgba(0, 0, 0, 0.18),
+        0 0 0 2px rgba(0, 0, 0, 0.05);
+      border: 2px solid var(--border);
     }
 
-    /* Logo */
+    /* 🔹 Logo capçalera */
     .logo-wrap {
       display: flex;
       justify-content: center;
-      margin-bottom: 12px;
+      margin-bottom: 20px;
     }
     .logo-wrap img {
-      max-width: 180px;
+      max-width: 200px;
       width: 100%;
       height: auto;
       display: block;
-      opacity: 0.95;
+      opacity: 0.9;
       transition: opacity 0.15s ease-out, transform 0.15s ease-out;
     }
     .logo-wrap img:hover {
@@ -57,35 +71,61 @@
       transform: translateY(-1px);
     }
 
+    /* 🔹 Logo final/imagotip */
+    .logo-footer {
+      margin-top: 35px;
+      display: flex;
+      justify-content: center;
+    }
+    .logo-footer img {
+      max-width: 50px;
+      width: 100%;
+      height: auto;
+      display: block;
+      opacity: 0.9;
+      transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+    }
+    .logo-footer img:hover {
+      opacity: 1;
+      transform: translateY(-1px);
+    }
+
     h1 {
       margin: 0 0 8px;
-      font-size: 1.4rem;
+      font-size: 1.5rem;
       display: flex;
       align-items: center;
       gap: 8px;
+      font-family: "Paytone One", system-ui, sans-serif;
+      letter-spacing: 0.02em;
+      color: var(--text);
     }
     h1 span {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 999px;
-      background: radial-gradient(circle at 30% 30%, var(--accent2), var(--accent));
+      background: var(--jade);
       font-weight: 700;
-      font-size: 0.9rem;
-      color: #0b1120;
+      font-size: 1rem;
+      color: #ffffff;
+      box-shadow: 0 0 0 2px #ffffff;
     }
+
     .subtitle {
       margin: 0 0 16px;
-      font-size: 0.9rem;
-      color: var(--muted);
+      font-size: 0.95rem;
+      color: var(--text2);
+      line-height: 1.5;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.8fr) minmax(0, 2.2fr);
-      gap: 20px;
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 2.3fr); /* esquerra (inputs+resultats) / dreta (gràfic) */
+      gap: 24px;
+      align-items: flex-start;
     }
 
     .pill {
@@ -93,39 +133,46 @@
       align-items: center;
       gap: 6px;
       font-size: 0.78rem;
-      padding: 4px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(15, 118, 110, 0.18);
-      color: #6ee7b7;
+      background: #00a8741f; /* verd jade molt suau */
+      color: var(--jade);
       margin-bottom: 8px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     label {
       display: block;
       font-size: 0.9rem;
       margin-bottom: 4px;
-      color: var(--muted);
+      color: var(--text2);
+      font-weight: 500;
     }
     input[type="number"] {
       width: 100%;
-      padding: 6px 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #020617;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(0, 0, 0, 0.12);
+      background: #ffffff;
       color: var(--text);
       font-size: 0.9rem;
       outline: none;
-      transition: border 0.15s, box-shadow 0.15s, background 0.15s;
+      transition: border 0.15s, box-shadow 0.15s, background 0.15s, transform 0.08s;
     }
     input[type="number"]:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px rgba(96,165,250,0.6);
-      background: #020617;
+      border-color: var(--fucsia);
+      box-shadow: 0 0 0 2px rgba(255, 61, 120, 0.25);
+      background: #ffffff;
+      transform: translateY(-1px);
     }
+
     .hint {
       font-size: 0.8rem;
-      color: var(--muted);
+      color: var(--text2);
       margin-top: 2px;
+      opacity: 0.9;
     }
 
     .system-grid {
@@ -133,15 +180,17 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 8px;
+      margin-top: 4px;
     }
     .coef-item {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 4px;
     }
     .coef-label {
-      font-size: 0.82rem;
-      color: var(--muted);
+      font-size: 0.85rem;
+      color: var(--text2);
+      font-weight: 500;
     }
 
     .btn-row {
@@ -155,74 +204,70 @@
       border: none;
       padding: 8px 18px;
       font-size: 0.9rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: transform 0.08s ease-out, box-shadow 0.12s ease-out, background 0.15s;
+      transition:
+        transform 0.08s ease-out,
+        box-shadow 0.12s ease-out,
+        background 0.15s,
+        border 0.15s;
+      font-family: "Urbanist", system-ui, sans-serif;
     }
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent), #3b82f6);
-      color: #0b1120;
-      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.35);
+      background: linear-gradient(135deg, var(--fucsia), #ff7ca5);
+      color: #ffffff;
+      box-shadow: none;
     }
     .btn-primary:hover {
       transform: translateY(-1px);
-      box-shadow: 0 14px 26px rgba(37, 99, 235, 0.45);
+      box-shadow: 0 14px 22px rgba(255, 61, 120, 0.46);
     }
     .btn-secondary {
-      background: #020617;
-      color: var(--muted);
-      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text2);
+      border: 1.5px solid rgba(0, 0, 0, 0.12);
     }
     .btn-secondary:hover {
-      background: #020617;
-      border-color: var(--accent2);
-      color: var(--accent2);
+      border-color: var(--jade);
+      color: var(--jade);
+      transform: translateY(-1px);
     }
 
     .results {
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 12px 14px 10px;
-      background: radial-gradient(circle at top left, rgba(56,189,248,0.18), rgba(15,23,42,0.95));
-      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: #ffffff;
+      border: 1.5px solid rgba(0, 0, 0, 0.12);
       min-height: 80px;
       font-size: 0.9rem;
-      margin-bottom: 14px;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.06);
     }
     .results h2 {
       font-size: 0.95rem;
       margin: 0 0 6px;
-      color: var(--muted);
-      font-weight: 600;
+      color: var(--text2);
+      font-weight: 700;
     }
     .poly-line {
       margin: 2px 0;
-      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
       font-size: 0.9rem;
       word-wrap: break-word;
     }
     .poly-line span.label {
-      color: var(--muted);
+      color: var(--text2);
     }
     .poly-line span.value {
-      color: #f9fafb;
+      color: var(--text);
     }
     .poly-line span.emph {
-      color: var(--accent2);
-      font-weight: 600;
-    }
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2px 6px;
-      font-size: 0.7rem;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.18);
-      color: var(--muted);
-      margin-left: 6px;
+      color: var(--jade);
+      font-weight: 700;
     }
 
     .error {
@@ -242,26 +287,28 @@
 
     /* Gràfic */
     .graph-card {
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 10px 12px;
-      background: rgba(15,23,42,0.9);
-      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #ffffff;
+      border: 1.5px solid rgba(0, 0, 0, 0.12);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.06);
+      margin-top: 6px;
     }
     #system-canvas {
       width: 100%;
-      max-width: 420px;
-      height: 260px;
+      max-width: 540px;      /* una mica més ample visualment */
+      height: 340px;
       border-radius: 10px;
       border: 1px solid rgba(148,163,184,0.4);
-      background: #020617;
+      background: #322d36;
       display: block;
       margin: 6px auto 2px;
     }
     .graph-hint {
       font-size: 0.78rem;
-      color: var(--muted);
+      color: var(--text2);
       text-align: center;
-      margin-top: 4px;
+      margin-top: 12px;
     }
 
     /* 🔹 Ajustos per a mòbil */
@@ -272,24 +319,31 @@
       }
       .card {
         padding: 16px 14px 18px;
-        border-radius: 12px;
+        border-radius: 14px;
       }
       .grid {
         grid-template-columns: minmax(0, 1fr);
-        gap: 16px;
+        gap: 18px;
       }
       h1 {
-        font-size: 1.2rem;
+        font-size: 1.25rem;
         flex-wrap: wrap;
       }
       .subtitle {
-        font-size: 0.85rem;
+        font-size: 0.9rem;
       }
       .results {
         font-size: 0.85rem;
       }
       .poly-line {
         font-size: 0.85rem;
+      }
+      .graph-card {
+        max-width: 100%;
+      }
+      #system-canvas {
+        max-width: 100%;
+        height: 300px;
       }
       .graph-hint {
         font-size: 0.75rem;
@@ -300,12 +354,12 @@
 <body>
   <div class="card">
 
-    <!-- Logo -->
+    <!-- 🔹 Logo L'Arrel Acadèmia -->
     <div class="logo-wrap">
       <a href="https://www.larrelacademia.cat/" target="_blank" rel="noopener noreferrer">
         <img
-          src="https://i.ibb.co/Q7YJTwgn/PRINCIPAL-BEIGE.png"
-          alt="L'Arrel Acadèmia - Logo"
+          src="https://i.ibb.co/TDpf3BHr/PRINCIPAL-FUCSIA.png"
+          alt="L'Arrel Acadèmia - Logo principal fúcsia"
         />
       </a>
     </div>
@@ -323,7 +377,7 @@
     </p>
 
     <div class="grid">
-      <!-- Panell d'entrada -->
+      <!-- 🔹 Columna esquerra: coeficients + resultats -->
       <div>
         <div class="pill">
           ⚙️ Coeficients del sistema
@@ -381,32 +435,42 @@
 
           <div id="error" class="error"></div>
         </form>
+
+        <!-- 🔹 Resultats just sota els coeficients -->
+        <div style="margin-top: 18px;">
+          <div class="pill">
+            📊 Resultats del sistema
+          </div>
+          <div class="results" id="results">
+            <h2>En espera de dades…</h2>
+            <p style="margin: 4px 0 0; color: var(--text2);">
+              Omple els coeficients de les dues equacions i prem
+              <strong>«Resoldre sistema»</strong>.
+            </p>
+          </div>
+        </div>
       </div>
 
-      <!-- Panell de resultats + gràfic -->
+      <!-- 🔹 Columna dreta: gràfic -->
       <div>
-        <div class="pill">
-          📊 Resultats del sistema
-        </div>
-        <div class="results" id="results">
-          <h2>En espera de dades…</h2>
-          <p style="margin: 4px 0 0;">
-            Omple els coeficients de les dues equacions i prem
-            <strong>«Resoldre sistema»</strong>.
-          </p>
-        </div>
-
         <div class="pill">
           📈 Representació gràfica
         </div>
         <div class="graph-card">
-          <canvas id="system-canvas" width="630" height="390"></canvas>
+          <canvas id="system-canvas" width="720" height="420"></canvas>
           <div class="graph-hint">
-            Es representen les rectes de l’equació 1 (blau) i l’equació 2 (verd).  
-            Si el sistema té solució única, es marca el punt d’intersecció en vermell.
+            Es representen les rectes de l’equació 1 (fúcsia) i l’equació 2 (verd).  
+            Si el sistema té solució única, es marca el punt d’intersecció.
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- 🔹 Logo final (imagotip) -->
+    <div class="logo-footer">
+      <a href="https://www.larrelacademia.cat/" target="_blank" rel="noopener noreferrer">
+        <img src="https://i.ibb.co/PvJdJ31H/IMAGOTIP-FUCSIA.png" alt="L'Arrel Acadèmia - Imagotip fúcsia" />
+      </a>
     </div>
   </div>
 
@@ -501,64 +565,18 @@
       ctx.clearRect(0,0,w,h);
 
       // Fons
-      ctx.fillStyle = '#020617';
+      ctx.fillStyle = '#322d36';
       ctx.fillRect(0,0,w,h);
 
-      // Definir rang de x i y
+      // 🔧 Límits dels eixos (modifica aquí si vols un altre rang)
       let xMin = -10, xMax = 10;
+      let yMin = -10, yMax = 10;
 
-      // Verticalitats
-      const vertXs = [];
-      if (Math.abs(b1) < TOL && Math.abs(a1) > TOL) vertXs.push(c1 / a1);
-      if (Math.abs(b2) < TOL && Math.abs(a2) > TOL) vertXs.push(c2 / a2);
-
-      vertXs.forEach(xv => {
-        if (isFinite(xv)) {
-          xMin = Math.min(xMin, xv - 4);
-          xMax = Math.max(xMax, xv + 4);
-        }
-      });
-
-      // Mostreig per trobar yMin i yMax
-      let yMin = Infinity, yMax = -Infinity;
       const samples = 200;
       function yLine(a,b,c,x) {
         if (Math.abs(b) < TOL) return null;
         return (c - a*x)/b;
       }
-
-      for (let i=0; i<=samples; i++) {
-        const x = xMin + (i/samples)*(xMax - xMin);
-        [ [a1,b1,c1], [a2,b2,c2] ].forEach(([aa,bb,cc]) => {
-          const y = yLine(aa,bb,cc,x);
-          if (y !== null && isFinite(y)) {
-            if (y < yMin) yMin = y;
-            if (y > yMax) yMax = y;
-          }
-        });
-      }
-
-      if (!isFinite(yMin) || !isFinite(yMax)) {
-        yMin = -10;
-        yMax = 10;
-      }
-
-      // Afegir el punt d'intersecció si existeix
-      if (info && info.tipus === 'unica' && isFinite(info.x) && isFinite(info.y)) {
-        xMin = Math.min(xMin, info.x - 2);
-        xMax = Math.max(xMax, info.x + 2);
-        yMin = Math.min(yMin, info.y - 2);
-        yMax = Math.max(yMax, info.y + 2);
-      }
-
-      // Afegir marge
-      const mX = 0.1 * (xMax - xMin || 1);
-      const mY = 0.1 * (yMax - yMin || 1);
-      xMin -= mX; xMax += mX;
-      yMin -= mY; yMax += mY;
-
-      if (xMax - xMin < 1e-6) { xMin -= 5; xMax += 5; }
-      if (yMax - yMin < 1e-6) { yMin -= 5; yMax += 5; }
 
       const scaleX = w / (xMax - xMin);
       const scaleY = h / (yMax - yMin);
@@ -574,7 +592,7 @@
       let x0Screen = null;
       let y0Screen = null;
 
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 2;
 
       // Eix Y
       if (0 >= xMin && 0 <= xMax) {
@@ -597,7 +615,7 @@
       }
 
       // Graella suau amb pas adaptatiu
-      ctx.strokeStyle = 'rgba(75,85,99,0.25)';
+      ctx.strokeStyle = 'rgba(75,85,99,0.30)';
       ctx.lineWidth = 0.5;
       ctx.setLineDash([4,4]);
 
@@ -642,10 +660,9 @@
 
       ctx.setLineDash([]);
 
-
       // Números als eixos
-      ctx.fillStyle = '#9ca3af';
-      ctx.font = '18px system-ui, sans-serif';
+      ctx.fillStyle = '#f9f8ef';
+      ctx.font = '20px system-ui, sans-serif';
 
       if (y0Screen !== null) {
         ctx.textAlign = 'center';
@@ -697,7 +714,7 @@
       // Funcions per dibuixar les rectes
       function drawLine(a,b,c,color) {
         ctx.strokeStyle = color;
-        ctx.lineWidth =3;
+        ctx.lineWidth = 4;
 
         if (Math.abs(b) < TOL && Math.abs(a) > TOL) {
           // Vertical: x = c/a
@@ -728,22 +745,22 @@
         }
       }
 
-      // Recta 1 i 2
-      drawLine(a1,b1,c1,'#60a5fa');  // blau
-      drawLine(a2,b2,c2,'#34d399');  // verd
+      // Recta 1 i 2 (colors de marca)
+      drawLine(a1,b1,c1,'#ff3d78');  // fúcsia
+      drawLine(a2,b2,c2,'#00a874');  // jade
 
       // Punt d'intersecció
       if (info && info.tipus === 'unica' && isFinite(info.x) && isFinite(info.y)) {
         const sx = toScreenX(info.x);
         const sy = toScreenY(info.y);
         if (sx >= 0 && sx <= w && sy >= 0 && sy <= h) {
-          ctx.fillStyle = '#f97373';
+          ctx.fillStyle = '#d5f476';  // lima
           ctx.beginPath();
-          ctx.arc(sx, sy, 6, 0, Math.PI*2);
+          ctx.arc(sx, sy, 8, 0, Math.PI*2);
           ctx.fill();
 
-          ctx.fillStyle = '#e5e7eb';
-          ctx.font = '22px system-ui, sans-serif';
+          ctx.fillStyle = '#f9f8ef';
+          ctx.font = '20px system-ui, sans-serif';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'bottom';
           ctx.fillText(
@@ -755,14 +772,14 @@
       }
 
       // Llegenda
-      ctx.font = '22px system-ui, sans-serif';
+      ctx.font = '20px system-ui, sans-serif';
       ctx.textBaseline = 'top';
 
-      ctx.fillStyle = '#60a5fa';
+      ctx.fillStyle = '#ff7ca5';
       ctx.fillText('Recta 1', 8, 8);
 
-      ctx.fillStyle = '#34d399';
-      ctx.fillText('Recta 2', 8, 24);
+      ctx.fillStyle = '#00d49a';
+      ctx.fillText('Recta 2', 8, 28);
     }
 
     document.getElementById('system-form').addEventListener('submit', function(e) {
@@ -830,7 +847,7 @@
       }
 
       const html = `
-        <h2>Sistema analitzat</h2>
+        <h2> Sistema analitzat</h2>
         <div class="poly-line">
           <span class="label">Eq. 1:</span>
           <span class="value">${eq1}</span>
@@ -893,7 +910,7 @@
       const eq2 = formatLine(a2,b2,c2);
 
       const html = `
-        <h2>Sistema analitzat</h2>
+        <h2> Sistema analitzat</h2>
         <div class="poly-line">
           <span class="label">Eq. 1:</span>
           <span class="value">${eq1}</span>
